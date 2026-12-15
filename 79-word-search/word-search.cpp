@@ -1,25 +1,42 @@
 class Solution {
 public:
-    bool rec(int i,int j,int in,vector<vector<char>>& board,string& word)
+    bool recur(vector<vector<char>>& board,vector<vector<bool>>& vis,string word,int id,int i,int j,int n,int m)
     {
-        if(in==word.size()) return true;
-        if(i<0||i>=board.size()||j<0||j>=board[0].size()||board[i][j]!=word[in]) return false;
-        char temp=board[i][j];
-        board[i][j]='#';
-        bool found=rec(i-1,j,in+1,board,word)|| rec(i+1,j,in+1,board,word)|| rec(i,j-1,in+1,board,word)|| rec(i,j+1,in+1,board,word);
-        board[i][j]=temp;
-        return found;
-    }
-    bool exist(vector<vector<char>>& board,string word)
-    {
-        int n=board.size(),m=board[0].size();
-        if(word.size()>n*m) return false;
-        int bc[256]={};
-        int wc[256]={};
-        for(auto& row:board) for(char c:row) bc[c]++;
-        for(char c:word) wc[c]++;
-        for(int i=0;i<256;i++) if(wc[i]>bc[i]) return false;
-        for(int i=0;i<n;i++) for(int j=0;j<m;j++) if(board[i][j]==word[0]&&rec(i,j,0,board,word)) return true;
+        if(i < 0 || j < 0 || i == n || j == m || id == word.length())
+        {
+            if(id == word.length()) return true;
+            return false;
+        }
+        if(vis[i][j]) return false;
+        if(board[i][j] == word[id])
+        {
+            bool res = false;
+            vis[i][j] = true;
+            if(!res) res = recur(board,vis,word,id + 1,i + 1,j,n,m);
+            if(!res) res = recur(board,vis,word,id + 1,i - 1,j,n,m);
+            if(!res) res = recur(board,vis,word,id + 1,i,j - 1,n,m);
+            if(!res) res = recur(board,vis,word,id + 1,i,j + 1,n,m);
+            if(res) return true;
+            vis[i][j] = false;
+        }
         return false;
+    }
+    bool exist(vector<vector<char>>& board, string word) {
+        int n = board.size();
+        int m = board[0].size();
+        int s = word.length();
+        if(s > m*n) return false;
+        bool ans = false;
+        vector<vector<bool>>vis(n,vector<bool>(m,false));
+        for(int i = 0; i < n; i++)
+        {
+            for(int j = 0; j < m; j++)
+            {
+                if(board[i][j] == word[0]) ans = recur(board,vis,word,0,i,j,n,m);
+                if(ans) break;
+            }
+            if(ans) break;
+        }
+        return ans;
     }
 };
